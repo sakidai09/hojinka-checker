@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import InputForm from '@/components/InputForm'
+import HomeGuide from '@/components/HomeGuide'
 import ResultDisplay from '@/components/ResultDisplay'
 import SiteHeader from '@/components/SiteHeader'
 import SiteFooter from '@/components/SiteFooter'
@@ -99,6 +100,8 @@ export default function Home() {
         )}
 
         <div className="mt-12 bg-white rounded-2xl shadow-sm border border-gray-200 p-6 text-sm text-gray-700 space-y-6 leading-relaxed">
+          <HomeGuide />
+
           <section>
             <h2 className="text-base font-bold text-gray-900 mb-2 border-b pb-2">このシミュレーターで比較できること</h2>
             <p>

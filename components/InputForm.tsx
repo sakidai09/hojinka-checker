@@ -4,20 +4,28 @@ import { useRef, useState } from 'react'
 import { InputData } from '@/lib/types'
 
 // ── Tooltip ──────────────────────────────────────────────
+// 吹き出しが画面の右端からはみ出す分だけ左へずらす
+function keepInViewport(el: HTMLSpanElement | null) {
+  if (!el) return
+  const overflow = el.getBoundingClientRect().right - (document.documentElement.clientWidth - 8)
+  if (overflow > 0) el.style.left = `${-overflow}px`
+}
+
 function Tooltip({ text }: { text: string }) {
   const [open, setOpen] = useState(false)
   return (
     <span className="relative inline-block ml-1">
       <button
         type="button"
-        onMouseEnter={() => setOpen(true)}
-        onMouseLeave={() => setOpen(false)}
+        // タッチでは「触れた」と「押した」が続けて起き、開いてすぐ閉じるため、ホバーはマウスだけに限定
+        onPointerEnter={(e) => { if (e.pointerType === 'mouse') setOpen(true) }}
+        onPointerLeave={(e) => { if (e.pointerType === 'mouse') setOpen(false) }}
         onClick={() => setOpen(v => !v)}
         className="w-4 h-4 rounded-full bg-gray-200 text-gray-500 text-[10px] leading-none inline-flex items-center justify-center hover:bg-blue-100 hover:text-blue-600 transition-colors"
         aria-label="説明を表示"
       >?</button>
       {open && (
-        <span className="absolute left-0 top-6 z-50 w-64 bg-gray-900 text-white text-xs rounded-xl px-3 py-2 shadow-xl leading-relaxed whitespace-normal">
+        <span ref={keepInViewport} className="absolute left-0 top-6 z-50 w-64 bg-gray-900 text-white text-xs rounded-xl px-3 py-2 shadow-xl leading-relaxed whitespace-normal">
           {text}
         </span>
       )}
@@ -350,9 +358,9 @@ export default function InputForm({ data, onChange, onSubmit }: Props) {
           <div className="min-w-0">
             <p className="flex items-center text-sm font-medium text-gray-700">
               配偶者あり
-              <Tooltip text="配偶者（妻・夫）の年間所得が48万円以下の場合に38万円の配偶者控除が受けられます。配偶者控除と専従者給与は同時に使えないため、どちらが有利か検討が必要です。" />
+              <Tooltip text="配偶者（妻・夫）の年間所得が62万円以下（給与収入だけなら年136万円以下）の場合に38万円の配偶者控除が受けられます。配偶者控除と専従者給与は同時に使えないため、どちらが有利か検討が必要です。" />
             </p>
-            <p className="text-xs text-gray-400">配偶者の所得が48万円以下の場合に控除対象</p>
+            <p className="text-xs text-gray-400">配偶者の所得が62万円以下の場合に控除対象</p>
           </div>
           <button type="button" onClick={() => set('hasSpouse', !data.hasSpouse)}
             className={`relative shrink-0 w-11 h-6 rounded-full transition-colors duration-200 ${data.hasSpouse ? 'bg-blue-500' : 'bg-gray-300'}`}>
@@ -362,7 +370,7 @@ export default function InputForm({ data, onChange, onSubmit }: Props) {
         <div>
           <label className="flex items-center text-sm font-medium text-gray-700 mb-1">
             扶養家族の数（配偶者除く）
-            <Tooltip text="配偶者以外の扶養親族（子ども・親など）の人数。1人につき38万円の控除（16歳未満の子どもは扶養控除の対象外ですが、入力しても計算上影響ありません）。" />
+            <Tooltip text="配偶者以外の扶養親族（子ども・親など）の人数。入力した1人につき、所得税38万円・住民税33万円の扶養控除を計算に入れます。16歳未満の子どもは扶養控除の対象外なので、人数に含めないでください（含めると税金が実際より少なく出ます）。含めない場合、個人事業主側の国民健康保険料にその子の均等割は反映されません。" />
           </label>
           <input type="text" inputMode="numeric"
             value={data.dependents === 0 ? '' : String(data.dependents)}
@@ -370,6 +378,7 @@ export default function InputForm({ data, onChange, onSubmit }: Props) {
             placeholder="0"
             className="w-1/2 px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
+          <p className="text-xs text-gray-400 mt-1">16歳未満の子どもは人数に含めないでください</p>
         </div>
         <MoneyInput label="iDeCo・小規模企業共済等掛金" value={data.ideco}
           onChange={(v) => set('ideco', v)}
@@ -378,7 +387,7 @@ export default function InputForm({ data, onChange, onSubmit }: Props) {
         <div>
           <label className="flex items-center text-sm font-medium text-gray-700 mb-1">
             年齢
-            <Tooltip text="40歳以上になると国民健康保険料に介護保険料が加算されます（年間1〜3万円程度）。40歳未満・75歳以上では介護保険料は不要です。" />
+            <Tooltip text="40〜64歳は国民健康保険料に介護分が加算されます。単身・新宿区の令和8年度料率では、事業所得300万円で年約8万円、500万円で年約13万円、上限は年17万円です。40歳未満はかかりません。65歳以上は国保とは別に納めるため、この試算には含めていません。" />
           </label>
           <input type="text" inputMode="numeric"
             value={data.age === 0 ? '' : String(data.age)}
@@ -408,7 +417,7 @@ export default function InputForm({ data, onChange, onSubmit }: Props) {
           <p className="font-semibold">📌 社会保険料の目安</p>
           <ul className="space-y-1 pl-1">
             <li>・<span className="font-medium">月額45,000円</span>が「最適ライン」とよく言われます。社保が最低等級になり給与所得控除も活用できるバランスの良い金額です</li>
-            <li>・最低等級（標準報酬月額 健保58,000円 / 厚年88,000円）での社保合計は<span className="font-medium">約17,000円/月</span>（会社＋本人）</li>
+            <li>・最低等級（標準報酬月額 健保58,000円 / 厚年88,000円）での社保合計は<span className="font-medium">約22,300円/月</span>（会社＋本人。40〜64歳は介護保険料が加わり約23,200円/月）</li>
             <li>・役員報酬を<span className="font-medium">0円</span>にすると社会保険加入自体が不要になりますが、公的年金・健保の保障もなくなります</li>
           </ul>
         </div>
