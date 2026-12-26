@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useRef, useState } from 'react'
 import { InputData } from '@/lib/types'
 
@@ -269,6 +270,11 @@ export default function InputForm({ data, onChange, onSubmit }: Props) {
         </div>
         <p className="text-xs text-gray-500">以下いずれかの書類を撮影・スキャンした画像をアップロードすると、AIが数値を自動で読み取ります。</p>
         <p className="text-xs text-gray-500">対応書類：確定申告書B 第一表 ／ 収支内訳書 ／ 青色申告決算書</p>
+        <div className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800 leading-relaxed space-y-1">
+          <p>⚠️ 選んだ画像・PDFは、読み取りのために<strong>Google のAI（Gemini API）へ送信されます</strong>。選択するとすぐに送信されます。</p>
+          <p>氏名・住所・電話番号・マイナンバーなどは、<strong>隠してから</strong>アップロードしてください。送信したくない場合は、STEP 2 に直接入力すれば利用できます。</p>
+          <p><Link href="/privacy#ocr" className="underline">画像の取り扱いについて</Link></p>
+        </div>
         <div
           onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
           onDragLeave={() => setDragging(false)}

@@ -25,6 +25,32 @@ export default function PrivacyPolicy() {
             </p>
           </section>
 
+          {/* Section: 書類の自動読み取り */}
+          <section id="ocr">
+            <h2 className="text-base font-bold text-gray-900 mb-3 border-b pb-2">確定申告書などの自動読み取りについて</h2>
+            <p>
+              自動入力機能で画像・PDFを選択すると、そのファイルは当サイトのサーバーを経由して、Google が提供するAIサービス「Gemini API」へ送信されます。利用は任意で、数値を直接入力する場合は送信されません。
+            </p>
+            <ul className="list-disc list-inside space-y-2 mt-2">
+              <li><strong>送信する情報：</strong>選択した画像・PDFの全体です。氏名、住所、マイナンバーなどが写っている場合は、それらも含まれます。</li>
+              <li><strong>利用目的：</strong>売上・経費・控除額などの数値を読み取り、入力欄に反映するためです。</li>
+              <li><strong>当サイトでの保存：</strong>画像・PDFと読み取った数値を、当サイトのサーバーやデータベースに保存しません。入力欄の数値は、次回の利用のためにお使いのブラウザ内に保存されます。</li>
+              <li><strong>Google での取り扱い：</strong>送信した内容は、不正利用の検知などのために Google が一定期間保存する場合があります。また、Google の規約と利用条件により、Google のサービス改善に利用されたり、担当者が内容を確認したりする場合があります。</li>
+            </ul>
+            <p className="mt-2">
+              氏名、住所、電話番号、マイナンバーなど、計算に不要な情報は必ず隠してからアップロードしてください。Google での取り扱いの詳細は、
+              <a
+                href="https://ai.google.dev/gemini-api/terms"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-blue-600 hover:underline mx-1"
+              >
+                Gemini API の追加利用規約
+              </a>
+              をご確認ください。
+            </p>
+          </section>
+
           {/* Section: Google AdSense / 広告 */}
           <section>
             <h2 className="text-base font-bold text-gray-900 mb-3 border-b pb-2">広告の配信について</h2>
@@ -103,7 +129,7 @@ export default function PrivacyPolicy() {
               本ポリシーの内容は、法令や利用サービスの変更に応じて、利用者への事前通知なく変更される場合があります。変更後の内容は本ページに掲載した時点で有効となります。
             </p>
             <p className="mt-3 text-xs text-gray-500">
-              最終更新日: 2026年4月20日
+              最終更新日: 2026年12月26日
             </p>
           </section>
         </div>

@@ -67,11 +67,11 @@ export async function POST(req: NextRequest) {
     })
 
     const text = (result.text ?? '').trim()
-    console.log('[OCR] Gemini response:', text)
 
+    // 読み取った内容（利用者の収入・控除額など）は、エラー時も含めてログに出力しないこと
     const jsonMatch = text.match(/\{[\s\S]*\}/)
     if (!jsonMatch) {
-      console.error('[OCR] JSON not found in response:', text)
+      console.error('[OCR] JSON not found in response')
       return NextResponse.json(
         { error: '書類の数値を読み取れませんでした。明るく鮮明な画像で撮り直すか、下の欄に直接入力してください。' },
         { status: 422 }
@@ -89,16 +89,17 @@ export async function POST(req: NextRequest) {
 
     // 住宅ローン控除の異常値チェック（最大50万円程度。それ超は課税所得等との誤認識）
     if (extracted.mortgageDeduction != null && extracted.mortgageDeduction > 500_000) {
-      console.warn('[OCR] mortgageDeduction too large, likely misread:', extracted.mortgageDeduction)
+      console.warn('[OCR] mortgageDeduction too large, likely misread')
       extracted.mortgageDeduction = null
     }
 
     return NextResponse.json({ data: extracted })
   } catch (err) {
-    // 詳細はサーバーログにだけ残し、利用者には平易な文だけ返す
+    // 利用者には平易な文だけ返す。JSON解析エラーなどの文言には読み取った金額が含まれうるため、
+    // 詳細をログに残すのは Gemini API 自体のエラーだけにし、それ以外はエラーの種類のみ記録する
     const msg = err instanceof Error ? err.message : String(err)
     const status = err instanceof ApiError ? err.status : undefined
-    console.error('[OCR] Error:', status ?? '', msg)
+    console.error('[OCR] Error:', status ?? '', err instanceof ApiError ? msg : err instanceof Error ? err.name : 'unknown')
     return NextResponse.json({ error: toUserMessage(msg, status) }, { status: 500 })
   }
 }

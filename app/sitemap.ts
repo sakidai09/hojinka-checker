@@ -10,7 +10,7 @@ const staticPages: { path: string; updatedAt: string; changeFrequency: 'monthly'
   { path: '/calculation-policy', updatedAt: '2026-11-23', changeFrequency: 'monthly', priority: 0.7 },
   { path: '/about', updatedAt: '2026-11-23', changeFrequency: 'yearly', priority: 0.5 },
   { path: '/terms', updatedAt: '2026-04-10', changeFrequency: 'yearly', priority: 0.3 },
-  { path: '/privacy', updatedAt: '2026-04-20', changeFrequency: 'yearly', priority: 0.3 },
+  { path: '/privacy', updatedAt: '2026-12-26', changeFrequency: 'yearly', priority: 0.3 },
   { path: '/contact', updatedAt: '2026-04-10', changeFrequency: 'yearly', priority: 0.3 },
 ]
 
